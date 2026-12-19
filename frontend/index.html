@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chama Savings Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">C</div>
+          <div class="brand-title-row">
+            <span id="headerChamaName" class="brand-name">My Chama Savings</span>
+            <span id="headerStatusBadge" class="status-pill status-neutral">Loading...</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary Navigation">
+          <button type="button" class="nav-tab is-active" data-view="dashboard">Overview</button>
+          <button type="button" class="nav-tab" data-view="records">Ledger</button>
+          <button type="button" class="nav-tab" data-view="profile">Settings</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="openLogModalBtn" class="btn btn-primary">
+            + Log Savings
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Global Feedback Banner -->
+      <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- VIEW 1: DASHBOARD OVERVIEW -->
+      <section id="view-dashboard" class="view-section is-active" aria-labelledby="dashboardHeading">
+        <div class="section-header">
+          <div>
+            <h1 id="dashboardHeading" class="page-title">Savings Overview</h1>
+            <p class="page-subtitle">
+              Strictly Saturday distribution · <span id="cycleWindowLabel">Loading cycle...</span>
+            </p>
+          </div>
+          <div class="target-summary-chip">
+            Cycle Target: <strong id="annualTargetLabel">Ksh. 10,400</strong>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Total Saved vs. Expected</div>
+            <div class="kpi-value" id="kpiTotalSaved">Ksh. 0 / 10,400</div>
+            <div class="progress-track" aria-label="Annual savings progress">
+              <div id="kpiProgressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="kpi-meta" id="kpiProgressMeta">0% of annual goal</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Weeks Paid</div>
+            <div class="kpi-value" id="kpiWeeksPaid">0 / 52 Weeks</div>
+            <div class="kpi-meta" id="kpiWeeksRemaining">52 weeks remaining</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Next Due Saturday</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiNextDueDate">—</span>
+              <span id="kpiNextDueBadge" class="mini-badge">Due</span>
+            </div>
+            <div class="kpi-meta" id="kpiNextDueMeta">Week 1 of 52</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Carry-Forward / Balance</div>
+            <div class="kpi-value" id="kpiBalanceValue">Ksh. 0</div>
+            <div class="kpi-meta" id="kpiBalanceMeta">No unallocated credit</div>
+          </article>
+        </div>
+
+        <!-- Chart & 52-Week Grid -->
+        <div class="dashboard-grid">
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Savings Progress</h2>
+                <p id="chartPaceSubtitle" class="panel-subtitle">Cumulative deposits vs. expected Ksh. 200/week pace</p>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Chart granularity">
+                <button type="button" id="weeklyChartBtn" class="seg-btn is-active" data-chart-mode="weekly">52 Weeks</button>
+                <button type="button" class="seg-btn" data-chart-mode="monthly">Monthly</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="savingsChart"></canvas>
+            </div>
+          </section>
+
+          <section class="panel grid-panel">
+            <div class="panel-header">
+              <div>
+                <h2 id="saturdayGridTitle" class="panel-title">52-Week Saturday Grid</h2>
+                <p class="panel-subtitle">Tap an unpaid Saturday to log starting from that week</p>
+              </div>
+              <div class="grid-legend">
+                <span class="legend-item"><span class="legend-swatch is-paid"></span>Paid</span>
+                <span class="legend-item"><span class="legend-swatch is-unpaid"></span>Unpaid</span>
+              </div>
+            </div>
+            <div id="saturdayGrid" class="saturday-grid" role="grid" aria-label="52-week Saturday tracker"></div>
+            <div id="gridHoverInfo" class="grid-hover-bar">
+              Tap or hover any week pill to inspect its Saturday date and payment details.
+            </div>
+          </section>
+        </div>
+
+        <!-- Payment Summary Table -->
+        <section class="panel table-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Payment Summary</h2>
+              <p class="panel-subtitle">M-Pesa contributions and allocated Saturday coverage</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-jump-view="records">
+              Manage all records →
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Month</th>
+                  <th>Amount</th>
+                  <th>Weeks</th>
+                  <th>Allocated Saturdays</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardPaymentsBody">
+                <tr>
+                  <td colspan="5" class="empty-cell">Loading payments...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: MANAGE RECORDS (LEDGER) -->
+      <section id="view-records" class="view-section" aria-labelledby="recordsHeading">
+        <div class="section-header">
+          <div>
+            <h1 id="recordsHeading" class="page-title">Payment Ledger</h1>
+            <p class="page-subtitle">
+              Add, edit, or remove M-Pesa contributions. Saturday allocations auto-reconcile.
+            </p>
+          </div>
+          <div class="section-actions">
+            <input
+              type="search"
+              id="ledgerSearchInput"
+              class="input-control search-input"
+              placeholder="Filter by date, amount, or notes..."
+              aria-label="Filter payments"
+            />
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+              Export CSV
+            </button>
+            <button type="button" id="ledgerLogBtn" class="btn btn-primary">+ Log Savings</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Month</th>
+                  <th>Amount</th>
+                  <th>Weeks</th>
+                  <th>Allocated Saturdays</th>
+                  <th>Notes</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fullPaymentsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 3: PROFILE & SETTINGS -->
+      <section id="view-profile" class="view-section" aria-labelledby="profileHeading">
+        <div class="section-header">
+          <div>
+            <h1 id="profileHeading" class="page-title">Personal &amp; Cycle Settings</h1>
+            <p class="page-subtitle">
+              Configure your personal details and weekly savings target rules.
+            </p>
+          </div>
+        </div>
+
+        <form id="profileForm" class="profile-grid" novalidate>
+          <section class="panel form-panel">
+            <h2 class="panel-title">Personal Details</h2>
+            <p class="panel-subtitle form-subtitle">Your personal tracker identity</p>
+
+            <div class="form-stack">
+              <div class="field-group">
+                <label for="profFullName">Full Name</label>
+                <input id="profFullName" name="full_name" type="text" class="input-control" required />
+              </div>
+              <div class="field-group">
+                <label for="profEmail">Email Address</label>
+                <input id="profEmail" name="email" type="email" class="input-control" required />
+              </div>
+              <div class="field-group">
+                <label for="profPhone">Phone Number (+254...)</label>
+                <input id="profPhone" name="phone" type="text" class="input-control" placeholder="+254 712 345 678" required />
+              </div>
+              <div class="field-group">
+                <label for="profChamaName">Savings Title / Chama Name</label>
+                <input id="profChamaName" name="chama_name" type="text" class="input-control" required />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel form-panel">
+            <h2 class="panel-title">Cycle Configuration</h2>
+            <p class="panel-subtitle form-subtitle">
+              Updating targets automatically re-syncs your weekly allocations
+            </p>
+
+            <div class="form-stack">
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="profCycleStartDate">Cycle Start Date</label>
+                  <input id="profCycleStartDate" name="cycle_start_date" type="date" class="input-control" required />
+                </div>
+                <div class="field-group">
+                  <label for="profWeeklyTarget">Weekly Target (Ksh)</label>
+                  <input id="profWeeklyTarget" name="weekly_target" type="number" min="50" step="10" class="input-control" required />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="profTotalWeeks">Total Weeks (1–53)</label>
+                  <input id="profTotalWeeks" name="total_weeks" type="number" min="1" max="53" class="input-control" required />
+                </div>
+                <div class="field-group">
+                  <label>Distribution Rule</label>
+                  <div class="readonly-field" aria-readonly="true">
+                    Strictly Saturdays
+                  </div>
+                </div>
+              </div>
+
+              <div class="annual-preview-box">
+                <div class="preview-line">
+                  <span>Cycle Saturday Span:</span>
+                  <strong id="profileCycleSpanPreview">—</strong>
+                </div>
+                <div class="preview-line">
+                  <span>Projected Cycle Target:</span>
+                  <strong id="profileAnnualTargetPreview">Ksh. 10,400</strong>
+                </div>
+              </div>
+
+              <div class="form-footer">
+                <button type="submit" id="saveProfileBtn" class="btn btn-primary">
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Drawer: Log / Edit Payment -->
+  <div id="paymentDrawerOverlay" class="drawer-overlay hidden" aria-hidden="true">
+    <aside
+      class="drawer-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+    >
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerTitle" class="panel-title">Log Savings Deposit</h2>
+          <p class="panel-subtitle">Pay any day of the week — allocates strictly to Saturdays</p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close panel">
+          ✕
+        </button>
+      </div>
+
+      <form id="paymentForm" class="drawer-body" novalidate>
+        <input type="hidden" id="paymentIdInput" />
+
+        <div class="field-group">
+          <label for="paymentDateInput">Date Paid</label>
+          <input id="paymentDateInput" type="date" class="input-control" required />
+        </div>
+
+        <div class="field-group">
+          <label for="paymentAmountInput">Amount (Ksh)</label>
+          <input
+            id="paymentAmountInput"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="e.g. 1000"
+            class="input-control"
+            required
+          />
+          <div class="quick-pills" aria-label="Quick select amount">
+            <button type="button" class="quick-pill" data-amount="200">Ksh. 200</button>
+            <button type="button" class="quick-pill" data-amount="400">Ksh. 400</button>
+            <button type="button" class="quick-pill" data-amount="600">Ksh. 600</button>
+            <button type="button" class="quick-pill" data-amount="1000">Ksh. 1,000</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="paymentStartSaturdayInput">Start From Date (Optional)</label>
+            <button type="button" id="clearStartSaturdayBtn" class="text-action-btn hidden">
+              Reset to Auto
+            </button>
+          </div>
+          <input
+            id="paymentStartSaturdayInput"
+            type="date"
+            class="input-control"
+          />
+          <p id="startSaturdayHint" class="field-hint">
+            Leave blank to auto-distribute from the first unpaid Saturday (early/advance payments). Pick an earlier date for late payments.
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label for="paymentNotesInput">Notes (Optional)</label>
+          <textarea
+            id="paymentNotesInput"
+            rows="2"
+            class="input-control"
+            placeholder="e.g. Sent to group treasurer"
+          ></textarea>
+        </div>
+
+        <!-- Live Distribution Preview -->
+        <div id="livePreviewBox" class="preview-box">
+          <div class="preview-title">Live Distribution Preview</div>
+          <p id="livePreviewText" class="preview-text">
+            Enter an amount to preview which Saturdays will be covered.
+          </p>
+          <div id="livePreviewChips" class="preview-chips"></div>
+        </div>
+
+        <div id="drawerErrorBox" class="drawer-error hidden"></div>
+
+        <div class="drawer-footer">
+          <button type="button" id="cancelDrawerBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="submitPaymentBtn" class="btn btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModalOverlay" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <h2 id="deleteModalTitle" class="panel-title">Delete Payment Record?</h2>
+      <p id="deleteModalDesc" class="modal-desc">
+        Removing this payment will free its allocated Saturdays and re-sync remaining contributions.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Keep Record</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete &amp; Re-sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
