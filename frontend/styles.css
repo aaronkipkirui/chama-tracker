@@ -40,6 +40,132 @@ button,
   display: none !important;
 }
 
+/* Initial Shimmer Skeleton Loader */
+.app-shell.is-loading .loaded-only {
+  display: none !important;
+}
+
+.app-shell:not(.is-loading) .skeleton-only {
+  display: none !important;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  display: inline-block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eceff4 25%, #f8f9fb 50%, #eceff4 75%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.4s ease-in-out infinite;
+}
+
+.skeleton-title {
+  width: 124px;
+  height: 18px;
+}
+
+.skeleton-pill {
+  width: 84px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.skeleton-inline {
+  height: 14px;
+  vertical-align: middle;
+}
+
+.kpi-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.skeleton-row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skeleton-value {
+  width: 72%;
+  height: 26px;
+}
+
+.skeleton-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.skeleton-meta {
+  width: 56%;
+  height: 13px;
+}
+
+.skeleton-cell {
+  height: 15px;
+}
+
+.skeleton-week {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+}
+
+.chart-skeleton {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.chart-skeleton-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 0 8px;
+}
+
+.chart-skeleton-bars .skeleton {
+  width: 100%;
+  border-radius: 6px 6px 3px 3px;
+}
+
+.chart-skeleton-axis {
+  width: 100%;
+  height: 10px;
+  border-radius: 4px;
+}
+
+.app-shell.is-loading #view-profile .input-control {
+  color: transparent;
+  pointer-events: none;
+  background: linear-gradient(90deg, #eceff4 25%, #f8f9fb 50%, #eceff4 75%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .app-shell.is-loading #view-profile .input-control {
+    animation: none;
+    background: #eef1f5;
+  }
+}
+
 /* Header */
 .topbar {
   position: sticky;

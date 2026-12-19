@@ -14,15 +14,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="appShell" class="app-shell is-loading">
     <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
           <div class="brand-mark" aria-hidden="true">C</div>
           <div class="brand-title-row">
-            <span id="headerChamaName" class="brand-name">My Chama Savings</span>
-            <span id="headerStatusBadge" class="status-pill status-neutral">Loading...</span>
+            <span id="headerChamaName" class="brand-name loaded-only"></span>
+            <span id="headerStatusBadge" class="status-pill status-neutral loaded-only"></span>
+            <span class="skeleton skeleton-title skeleton-only" aria-hidden="true"></span>
+            <span class="skeleton skeleton-pill skeleton-only" aria-hidden="true"></span>
           </div>
         </div>
 
@@ -41,7 +43,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main id="mainContent" class="main-content" aria-busy="true">
       <!-- Global Feedback Banner -->
       <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
 
@@ -51,11 +53,15 @@
           <div>
             <h1 id="dashboardHeading" class="page-title">Savings Overview</h1>
             <p class="page-subtitle">
-              Strictly Saturday distribution · <span id="cycleWindowLabel">Loading cycle...</span>
+              Strictly Saturday distribution ·
+              <span id="cycleWindowLabel" class="loaded-only"></span>
+              <span class="skeleton skeleton-inline skeleton-only" style="width: 175px;" aria-hidden="true"></span>
             </p>
           </div>
           <div class="target-summary-chip">
-            Cycle Target: <strong id="annualTargetLabel">Ksh. 10,400</strong>
+            Cycle Target:
+            <strong id="annualTargetLabel" class="loaded-only"></strong>
+            <span class="skeleton skeleton-inline skeleton-only" style="width: 82px;" aria-hidden="true"></span>
           </div>
         </div>
 
@@ -63,32 +69,52 @@
         <div class="kpi-grid">
           <article class="kpi-card">
             <div class="kpi-label">Total Saved vs. Expected</div>
-            <div class="kpi-value" id="kpiTotalSaved">Ksh. 0 / 10,400</div>
-            <div class="progress-track" aria-label="Annual savings progress">
+            <div class="kpi-value loaded-only" id="kpiTotalSaved"></div>
+            <div class="progress-track loaded-only" aria-label="Annual savings progress">
               <div id="kpiProgressBar" class="progress-fill" style="width: 0%"></div>
             </div>
-            <div class="kpi-meta" id="kpiProgressMeta">0% of annual goal</div>
+            <div class="kpi-meta loaded-only" id="kpiProgressMeta"></div>
+            <div class="kpi-skeleton skeleton-only" aria-hidden="true">
+              <div class="skeleton skeleton-value"></div>
+              <div class="skeleton skeleton-track"></div>
+              <div class="skeleton skeleton-meta"></div>
+            </div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-label">Weeks Paid</div>
-            <div class="kpi-value" id="kpiWeeksPaid">0 / 52 Weeks</div>
-            <div class="kpi-meta" id="kpiWeeksRemaining">52 weeks remaining</div>
+            <div class="kpi-value loaded-only" id="kpiWeeksPaid"></div>
+            <div class="kpi-meta loaded-only" id="kpiWeeksRemaining"></div>
+            <div class="kpi-skeleton skeleton-only" aria-hidden="true">
+              <div class="skeleton skeleton-value" style="width: 58%;"></div>
+              <div class="skeleton skeleton-meta" style="width: 48%;"></div>
+            </div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-label">Next Due Saturday</div>
-            <div class="kpi-value-row">
-              <span class="kpi-value" id="kpiNextDueDate">—</span>
-              <span id="kpiNextDueBadge" class="mini-badge">Due</span>
+            <div class="kpi-value-row loaded-only">
+              <span class="kpi-value" id="kpiNextDueDate"></span>
+              <span id="kpiNextDueBadge" class="mini-badge"></span>
             </div>
-            <div class="kpi-meta" id="kpiNextDueMeta">Week 1 of 52</div>
+            <div class="kpi-meta loaded-only" id="kpiNextDueMeta"></div>
+            <div class="kpi-skeleton skeleton-only" aria-hidden="true">
+              <div class="skeleton-row-inline">
+                <div class="skeleton skeleton-value" style="width: 55%;"></div>
+                <div class="skeleton skeleton-pill" style="width: 64px;"></div>
+              </div>
+              <div class="skeleton skeleton-meta" style="width: 42%;"></div>
+            </div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-label">Carry-Forward / Balance</div>
-            <div class="kpi-value" id="kpiBalanceValue">Ksh. 0</div>
-            <div class="kpi-meta" id="kpiBalanceMeta">No unallocated credit</div>
+            <div class="kpi-value loaded-only" id="kpiBalanceValue"></div>
+            <div class="kpi-meta loaded-only" id="kpiBalanceMeta"></div>
+            <div class="kpi-skeleton skeleton-only" aria-hidden="true">
+              <div class="skeleton skeleton-value" style="width: 46%;"></div>
+              <div class="skeleton skeleton-meta" style="width: 66%;"></div>
+            </div>
           </article>
         </div>
 
@@ -98,22 +124,36 @@
             <div class="panel-header">
               <div>
                 <h2 class="panel-title">Savings Progress</h2>
-                <p id="chartPaceSubtitle" class="panel-subtitle">Cumulative deposits vs. expected Ksh. 200/week pace</p>
+                <p id="chartPaceSubtitle" class="panel-subtitle loaded-only"></p>
+                <span class="skeleton skeleton-inline skeleton-only" style="width: 220px; margin-top: 4px;" aria-hidden="true"></span>
               </div>
               <div class="segmented-control" role="group" aria-label="Chart granularity">
-                <button type="button" id="weeklyChartBtn" class="seg-btn is-active" data-chart-mode="weekly">52 Weeks</button>
+                <button type="button" id="weeklyChartBtn" class="seg-btn is-active" data-chart-mode="weekly">Weekly</button>
                 <button type="button" class="seg-btn" data-chart-mode="monthly">Monthly</button>
               </div>
             </div>
             <div class="chart-wrap">
-              <canvas id="savingsChart"></canvas>
+              <canvas id="savingsChart" class="loaded-only"></canvas>
+              <div class="chart-skeleton skeleton-only" aria-hidden="true">
+                <div class="chart-skeleton-bars">
+                  <span class="skeleton" style="height: 22%;"></span>
+                  <span class="skeleton" style="height: 34%;"></span>
+                  <span class="skeleton" style="height: 41%;"></span>
+                  <span class="skeleton" style="height: 55%;"></span>
+                  <span class="skeleton" style="height: 62%;"></span>
+                  <span class="skeleton" style="height: 70%;"></span>
+                  <span class="skeleton" style="height: 82%;"></span>
+                  <span class="skeleton" style="height: 92%;"></span>
+                </div>
+                <div class="skeleton chart-skeleton-axis"></div>
+              </div>
             </div>
           </section>
 
           <section class="panel grid-panel">
             <div class="panel-header">
               <div>
-                <h2 id="saturdayGridTitle" class="panel-title">52-Week Saturday Grid</h2>
+                <h2 id="saturdayGridTitle" class="panel-title">Cycle Saturday Grid</h2>
                 <p class="panel-subtitle">Tap an unpaid Saturday to log starting from that week</p>
               </div>
               <div class="grid-legend">
@@ -121,9 +161,11 @@
                 <span class="legend-item"><span class="legend-swatch is-unpaid"></span>Unpaid</span>
               </div>
             </div>
-            <div id="saturdayGrid" class="saturday-grid" role="grid" aria-label="52-week Saturday tracker"></div>
+            <div id="saturdayGrid" class="saturday-grid loaded-only" role="grid" aria-label="Cycle Saturday tracker"></div>
+            <div id="saturdayGridSkeleton" class="saturday-grid skeleton-only" aria-hidden="true"><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span><span class="skeleton skeleton-week"></span></div>
             <div id="gridHoverInfo" class="grid-hover-bar">
-              Tap or hover any week pill to inspect its Saturday date and payment details.
+              <span class="loaded-only">Tap or hover any week pill to inspect its Saturday date and payment details.</span>
+              <span class="skeleton skeleton-inline skeleton-only" style="width: 75%;" aria-hidden="true"></span>
             </div>
           </section>
         </div>
@@ -150,11 +192,37 @@
                   <th class="col-actions">Actions</th>
                 </tr>
               </thead>
-              <tbody id="dashboardPaymentsBody">
+              <tbody id="dashboardSkeletonBody" class="skeleton-only" aria-hidden="true">
                 <tr>
-                  <td colspan="5" class="empty-cell">Loading payments...</td>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 92px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 76px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 132px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 88px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 68px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 124px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 72px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 140px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 84px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 74px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 120px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
                 </tr>
               </tbody>
+              <tbody id="dashboardPaymentsBody" class="loaded-only"></tbody>
             </table>
           </div>
         </section>
@@ -197,7 +265,33 @@
                   <th class="col-actions">Actions</th>
                 </tr>
               </thead>
-              <tbody id="fullPaymentsBody"></tbody>
+              <tbody id="fullSkeletonBody" class="skeleton-only" aria-hidden="true">
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 92px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 76px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 132px;"></span></td>
+                  <td data-label="Notes"><span class="skeleton skeleton-cell" style="width: 140px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 88px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 68px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 124px;"></span></td>
+                  <td data-label="Notes"><span class="skeleton skeleton-cell" style="width: 118px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+                <tr>
+                  <td data-label="Date &amp; Month"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                  <td data-label="Amount"><span class="skeleton skeleton-cell" style="width: 72px;"></span></td>
+                  <td data-label="Weeks"><span class="skeleton skeleton-cell" style="width: 44px;"></span></td>
+                  <td data-label="Allocated Saturdays"><span class="skeleton skeleton-cell" style="width: 140px;"></span></td>
+                  <td data-label="Notes"><span class="skeleton skeleton-cell" style="width: 150px;"></span></td>
+                  <td data-label="Actions" class="col-actions"><span class="skeleton skeleton-cell" style="width: 96px;"></span></td>
+                </tr>
+              </tbody>
+              <tbody id="fullPaymentsBody" class="loaded-only"></tbody>
             </table>
           </div>
         </section>
@@ -273,11 +367,13 @@
               <div class="annual-preview-box">
                 <div class="preview-line">
                   <span>Cycle Saturday Span:</span>
-                  <strong id="profileCycleSpanPreview">—</strong>
+                  <strong id="profileCycleSpanPreview" class="loaded-only"></strong>
+                  <span class="skeleton skeleton-inline skeleton-only" style="width: 165px;" aria-hidden="true"></span>
                 </div>
                 <div class="preview-line">
                   <span>Projected Cycle Target:</span>
-                  <strong id="profileAnnualTargetPreview">Ksh. 10,400</strong>
+                  <strong id="profileAnnualTargetPreview" class="loaded-only"></strong>
+                  <span class="skeleton skeleton-inline skeleton-only" style="width: 86px;" aria-hidden="true"></span>
                 </div>
               </div>
 

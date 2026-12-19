@@ -504,6 +504,7 @@
 
   // Drawer Controls
   function openPaymentDrawer({ payment = null, startSaturday = '' } = {}) {
+    if ($('appShell').classList.contains('is-loading')) return;
     state.editingPaymentId = payment ? payment.id : null;
     $('drawerErrorBox').classList.add('hidden');
 
@@ -553,6 +554,14 @@
   }
 
   // Data Loading
+  function finishInitialLoading() {
+    const shell = $('appShell');
+    if (shell.classList.contains('is-loading')) {
+      shell.classList.remove('is-loading');
+      $('mainContent').setAttribute('aria-busy', 'false');
+    }
+  }
+
   async function loadDashboard() {
     try {
       const data = await window.ChamaApi.getDashboard();
@@ -568,12 +577,16 @@
       renderPaymentsTables();
       renderProfileForm();
 
+      // Reveal real content before Chart.js measures canvas dimensions
+      finishInitialLoading();
+
       window.ChamaCharts.renderSavingsChart({
         canvas: $('savingsChart'),
         chartsData: state.charts,
         mode: state.chartMode,
       });
     } catch (error) {
+      finishInitialLoading();
       showAlert(`Could not load chama dashboard: ${error.message}`, true);
     }
   }
