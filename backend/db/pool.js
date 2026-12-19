@@ -1,10 +1,16 @@
+const path = require('path');
 const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const poolConfig = process.env.DATABASE_URL
+const databaseUrl = process.env.DATABASE_URL;
+const requiresSsl =
+  process.env.PGSSL === 'true' ||
+  (databaseUrl && /sslmode=(require|verify-ca|verify-full)/i.test(databaseUrl));
+
+const poolConfig = databaseUrl
   ? {
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : false,
+      connectionString: databaseUrl,
+      ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     }
   : {
       host: process.env.PGHOST || 'localhost',
@@ -12,13 +18,14 @@ const poolConfig = process.env.DATABASE_URL
       database: process.env.PGDATABASE || 'chama_tracker',
       user: process.env.PGUSER || 'postgres',
       password: process.env.PGPASSWORD || 'postgres',
+      ...(process.env.PGSSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
     };
 
 const pool = new Pool({
   ...poolConfig,
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
 });
 
 pool.on('error', (err) => {
